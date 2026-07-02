@@ -146,6 +146,63 @@ running in Development mode.
   to safe, generic JSON error responses — internal exception details are
   logged server-side, never returned to the client.
 
+## Getting started — frontend
+
+### Prerequisites
+
+- Node.js 20+
+
+### Setup
+
+```bash
+cd frontend
+npm install
+cp .env.sample .env   # defaults already point at http://localhost:5080/api
+npm run dev
+```
+
+- App: `http://localhost:5173`
+- Make sure the backend is running first (CORS is configured for
+  `http://localhost:5173` — see `backend/appsettings.json`).
+
+### Frontend project structure
+
+```
+frontend/src/
+  api/            axios client (attaches JWT, handles 401s) + auth/projects/tasks calls
+  types/          TypeScript types mirroring the backend DTOs
+  context/        AuthContext + AuthProvider (session state, persisted in localStorage)
+  hooks/          useAuth, useProjects/useTasks (React Query wrappers around the api/ calls)
+  components/
+    layout/       AppLayout, AuthLayout, ProtectedRoute
+    ui/           Modal
+    projects/     ProjectCard, ProjectFormModal
+    tasks/        TaskCard, TaskColumn, TaskFormModal
+  pages/          LoginPage, RegisterPage, ProjectsPage, TaskBoardPage
+  utils/          validation.ts (shared client-side validation helpers)
+```
+
+### Features
+
+- Register/login backed by the API's JWT endpoints; the token is attached to
+  every request via an axios interceptor, and a 401 response clears the
+  session and redirects to `/login`.
+- Project list with create/edit/delete.
+- Kanban-style task board (To Do / In Progress / Done) per project, with
+  native HTML5 drag-and-drop to move a task between columns, plus an edit
+  form for the same change.
+- Client-side validation on the project and task forms, mirroring the
+  backend's DTO validation rules.
+
+### Build
+
+```bash
+cd frontend
+npm run build
+```
+
 ---
 
-*Frontend setup instructions will be added once the React client is scaffolded.*
+Both halves were verified together end-to-end (register → create project →
+create/move/edit/delete tasks → delete project → logout → login) with a
+headless-browser smoke test before committing.
